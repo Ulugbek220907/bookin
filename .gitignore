@@ -1,4 +1,6 @@
 node_modules/
+/target/
+.vercel/
 .next/
 out/
 build/

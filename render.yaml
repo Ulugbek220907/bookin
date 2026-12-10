@@ -1,15 +1,14 @@
+# Render Blueprint: one free web service built from the Dockerfile.
+# Free services sleep after ~15 minutes without visits and wake on the next one.
 services:
   - type: web
     name: emjiem-hub
-    runtime: node
-    plan: starter
-    buildCommand: npm ci && npm run build
-    startCommand: npm start
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
-      - key: NODE_VERSION
-        value: "22"
       - key: MGMG_API_URL
         sync: false
       - key: OMAI_API_URL
@@ -23,6 +22,8 @@ services:
       - key: OMAI_BOT_USERNAME
         sync: false
       - key: GARMIN_BOT_URL
+        sync: false
+      - key: HUB_PUBLIC_STATUS
         sync: false
       - key: HUB_USERNAME
         sync: false

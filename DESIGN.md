@@ -16,7 +16,7 @@ Symbols artwork, no SF font files (the system font is used where the device has 
 
 ## Tokens
 
-All tokens are CSS custom properties in `src/app/globals.css`, exposed to Tailwind through `@theme`. Light values
+All tokens are CSS custom properties in `web/src/app/globals.css`, exposed to Tailwind through `@theme`. Light values
 first, dark in `@media (prefers-color-scheme: dark)` and `[data-theme="dark"]`.
 
 ### Colour — system palette
