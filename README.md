@@ -1,203 +1,89 @@
-# Restaurant Booking Platform 🍽️
+# EMJIEM Hub
 
-A full-stack web and mobile application for discovering restaurants, cafes, and venues on a map, viewing availability, and booking seats.
+One website that connects every platform the company runs — the MGMG Command
+Center and its bots, PULSE, OMAI, AIPRO, the company systems (SAP Business One,
+1C, Billz, Verifix), AI and data services, lead sources, Garmin and the office
+computers — and shows what state each one is in and how they connect.
 
-## 🎯 Features
+The interface follows Apple's Human Interface Guidelines: a sidebar split view on
+large screens and a tab bar on phones, grouped inset lists, an inspector panel /
+bottom sheet, a ⌘K search palette, light and dark appearance, reduced motion and
+reduced transparency. Uzbek (Cyrillic) is the default language; English and
+Russian are one tap away. See [DESIGN.md](DESIGN.md) for the design system.
 
-### For Customers
-- **Interactive Map Discovery**: Find restaurants and cafes on an interactive map
-- **Advanced Filtering**: Filter by cuisine, price range, availability, ratings
-- **Real-time Booking**: Book seats with real-time availability updates
-- **Reviews & Ratings**: Rate and review your dining experiences
-- **Booking Management**: View, modify, and cancel bookings
-- **Favorites**: Save your favorite venues for quick access
+## Pages
 
-### For Business Owners
-- **Business Dashboard**: Comprehensive analytics and insights
-- **Booking Management**: Accept, reject, and manage reservations
-- **Time Slot Control**: Set available hours and capacity
-- **Review Management**: Respond to customer reviews
-- **Analytics & Reporting**: Track occupancy, revenue, and trends
+| Page | What it shows |
+|------|---------------|
+| **Today** `/` | State of all platforms, what needs attention, what the system does next, figures from the system log |
+| **Platforms** `/platforms` | Every platform by group, with search and a status filter (`?filter=attention`) |
+| **Connections** `/map` | Sources → bridges → hub → products → people, as a diagram or a list |
+| **Automations** `/automations` | The day's scheduled jobs on a timeline, repeating jobs, weekly and monthly jobs |
+| **Access** `/access` | Who sees which system's data, and how access is granted and closed |
+| **Settings** `/settings` | Appearance, language, live-check configuration |
 
-### For Administrators
-- **Business Verification**: Approve and verify new businesses
-- **User Management**: Manage users and resolve disputes
-- **Platform Analytics**: Monitor overall platform performance
-- **Content Moderation**: Review and moderate content
+Click any platform to open its inspector: what it does, how it connects, its
+live check and the platforms it talks to.
 
-## 🏗️ Architecture
+## How status works
 
-### Tech Stack
+The catalog in `src/lib/platforms.ts` declares each platform and its known state
+(as of the date in `CATALOG_AS_OF`). Live checks then adjust it:
 
-**Frontend (Web)**
-- React 18+ with TypeScript
-- Next.js 14 (App Router)
-- Tailwind CSS + Shadcn UI
-- Google Maps API
-- React Query (TanStack Query)
-- Zustand (State Management)
-- React Hook Form + Zod
+- A health check (`GET <url>/health`) can only make a state **worse**, never hide
+  a declared problem.
+- Authoritative checks decide both ways: OMAI's `/health` reports how fresh the
+  SAP, 1C and Billz data is; vendor status pages report Render and GitHub.
+- A check that cannot be read changes nothing.
 
-**Mobile App**
-- React Native with TypeScript
-- React Navigation
-- Native Maps Integration
-- Push Notifications
+Checks are read-only GETs to addresses from the environment, with a 4 s timeout
+and a 30 s cache. The Hub stores nothing and needs no keys for other systems.
 
-**Backend**
-- Node.js with Express.js
-- TypeScript
-- Prisma ORM
-- PostgreSQL
-- Redis (Caching & Sessions)
-- JWT Authentication
+## Configuration
 
-**Infrastructure**
-- Docker & Docker Compose
-- Kubernetes
-- AWS (EC2, RDS, S3, CloudFront)
-- GitHub Actions (CI/CD)
-- Nginx (Reverse Proxy)
+Copy `.env.example` to `.env.local` and fill in what you have. Every variable is
+optional.
 
-**External Services**
-- Google Maps API
-- Stripe (Payments)
-- SendGrid (Email)
-- Twilio (SMS)
-- Firebase (Push Notifications)
+| Variable | Purpose |
+|----------|---------|
+| `MGMG_API_URL` | MGMG API base URL — live check, PULSE and QR page links |
+| `OMAI_API_URL` | OMAI API base URL — live check and SAP / 1C / Billz freshness |
+| `AIPRO_API_URL` | AIPRO API base URL — live check |
+| `OPS_BOT_USERNAME`, `ADMIN_BOT_USERNAME`, `OMAI_BOT_USERNAME` | Telegram bot usernames for "Open in Telegram" |
+| `GARMIN_BOT_URL` | Garmin AI bot link |
+| `HUB_PUBLIC_STATUS` | `off` skips the Render / GitHub status pages |
+| `HUB_USERNAME`, `HUB_PASSWORD` | Optional HTTP Basic sign-in for the whole Hub (`/api/health` stays open) |
 
-## 📁 Project Structure
+## Develop
 
-```
-restaurant-booking-platform/
-├── frontend/                 # Next.js web application
-├── backend/                  # Node.js API server
-├── mobile/                   # React Native app
-├── infrastructure/           # Docker, K8s, Terraform
-├── docs/                     # Documentation
-└── scripts/                  # Utility scripts
-```
+Node 20.9 or newer.
 
-## 🚀 Quick Start
-
-### Prerequisites
-- Node.js 18+
-- Docker & Docker Compose
-- PostgreSQL 14+
-- Redis 7+
-
-### Local Development
-
-1. **Clone the repository**
 ```bash
-git clone <repository-url>
-cd restaurant-booking-platform
-```
-
-2. **Setup environment variables**
-```bash
-cp .env.example .env
-# Edit .env with your configuration
-```
-
-3. **Start services with Docker**
-```bash
-docker-compose up -d
-```
-
-4. **Install dependencies**
-```bash
-# Backend
-cd backend
-npm install
-npm run db:migrate
-npm run db:seed
-
-# Frontend
-cd ../frontend
-npm install
-
-# Mobile
-cd ../mobile
 npm install
 ```
 
-5. **Start development servers**
 ```bash
-# Backend (terminal 1)
-cd backend
 npm run dev
-
-# Frontend (terminal 2)
-cd frontend
-npm run dev
-
-# Mobile (terminal 3)
-cd mobile
-npm start
 ```
-
-6. **Access the application**
-- Web: http://localhost:3000
-- API: http://localhost:5000
-- API Docs: http://localhost:5000/api-docs
-
-## 🧪 Testing
 
 ```bash
-# Backend tests
-cd backend
-npm run test              # Unit tests
-npm run test:integration  # Integration tests
-npm run test:e2e         # E2E tests
-
-# Frontend tests
-cd frontend
-npm run test
-npm run test:e2e
+npm test
 ```
 
-## 📦 Deployment
-
-### Docker Deployment
 ```bash
-docker-compose -f docker-compose.prod.yml up -d
+npm run lint && npm run typecheck && npm run build
 ```
 
-### Kubernetes Deployment
-```bash
-kubectl apply -f infrastructure/kubernetes/
-```
+## Deploy
 
-See [DEPLOYMENT.md](./docs/DEPLOYMENT.md) for detailed deployment instructions.
+`render.yaml` describes a Render web service (`npm ci && npm run build`, then
+`npm start`, health check `/api/health`). Set the variables above in the
+service's environment.
 
-## 📚 Documentation
+## API
 
-- [Architecture Overview](./docs/ARCHITECTURE.md)
-- [API Documentation](./docs/API_DOCS.md)
-- [Database Schema](./docs/DATABASE.md)
-- [Setup Guide](./docs/SETUP.md)
-- [Deployment Guide](./docs/DEPLOYMENT.md)
-
-## 🔐 Security
-
-- HTTPS/TLS encryption
-- JWT authentication with refresh tokens
-- Rate limiting
-- Input validation and sanitization
-- SQL injection prevention
-- CSRF protection
-- Password hashing (bcrypt)
-- Role-based access control (RBAC)
-
-## 📄 License
-
-MIT License - see [LICENSE](./LICENSE) for details
-
-## 🤝 Contributing
-
-Please read [CONTRIBUTING.md](./CONTRIBUTING.md) for contribution guidelines.
-
-## 📧 Support
-
-For support, email support@restaurantbooking.com or open an issue.
+| Route | Returns |
+|-------|---------|
+| `GET /api/status` | Live check results and which connectors are configured (never their values). `?fresh=1` skips the cache |
+| `GET /api/platforms` | The catalog as JSON |
+| `GET /api/health` | `{ "status": "ok" }` |

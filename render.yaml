@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: emjiem-hub
+    runtime: node
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MGMG_API_URL
+        sync: false
+      - key: OMAI_API_URL
+        sync: false
+      - key: AIPRO_API_URL
+        sync: false
+      - key: OPS_BOT_USERNAME
+        sync: false
+      - key: ADMIN_BOT_USERNAME
+        sync: false
+      - key: OMAI_BOT_USERNAME
+        sync: false
+      - key: GARMIN_BOT_URL
+        sync: false
+      - key: HUB_USERNAME
+        sync: false
+      - key: HUB_PASSWORD
+        sync: false
